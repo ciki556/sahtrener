@@ -48,7 +48,9 @@ Ista aplikacija radi i kao obična veb stranica sa GitHub-a: https://ciki556.git
   Trening, Otvaranja sa botom, Navike i isprobavanje poteza na tabli.
 - **Pitaj trenera ne radi u veb verziji**, jer koristi tvoju Claude pretplatu na računaru.
 - Napredak u Treningu se čuva u pregledaču na tom uređaju (nije isti na telefonu i na računaru).
-- Veb verzija prikazuje partije koje su bile analizirane u trenutku objave. Da dodaš nove:
+- Veb verzija prikazuje partije koje su bile analizirane u trenutku objave. Da dodaš nove, u verziji na
+  računaru otvori **Partije** i klikni **⬆ Analiziraj i objavi na veb**. To povuče nove partije, analizira
+  ih, napravi veb verziju i pošalje je na GitHub (oko pola minuta po novoj partiji). Isto ručno:
 
       python3 export_static.py --analyze   # analizira nove partije i pravi folder docs/
       git add -A && git commit -m "Nove partije" && git push
