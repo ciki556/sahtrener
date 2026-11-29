@@ -1,0 +1,5 @@
+__pycache__/
+.DS_Store
+# Stockfish program je prevelik za GitHub (100 MB); skini ga sa stockfishchess.org
+stockfish/
+.claude/

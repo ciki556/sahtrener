@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Šah trener · pregled partije</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Šah trener">
+<meta name="theme-color" content="#21201d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="stylesheet" href="pieces.css">
+<link rel="stylesheet" href="trener.css">
+<style>
+:root{
+  --bg:#302e2b; --panel:#262522; --panel2:#21201d; --line:#3d3a37; --fg:#fff; --muted:#a7a6a2; --dim:#7d7b78;
+  --green:#81b64c; --green-d:#45753c; --red:#fa412d; --orange:#ffa459; --yellow:#f7c631; --blue:#5c8bb0;
+  --sq-l:#ebecd0; --sq-d:#739552;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+b{font-weight:700}
+.nav{display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--panel2);border-bottom:1px solid #1a1917}
+.logo{font-size:1.15rem;font-weight:800;letter-spacing:-.01em}
+.logo i{font-style:normal;color:var(--green);margin-right:6px}
+.navbtn{background:var(--line);border-radius:6px;padding:7px 14px;font-weight:600}
+.navbtn:hover{background:#4a4743}
+#sub{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ladica sa partijama */
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:20}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:340px;max-width:92vw;background:var(--panel);z-index:21;transform:translateX(-102%);transition:transform .2s;display:flex;flex-direction:column;padding:14px;box-shadow:4px 0 20px rgba(0,0,0,.5)}
+body.open .drawer{transform:none}body.open .backdrop{display:block}
+.drawer h3{margin:0 0 10px;font-size:1.05rem}
+.drawer input{width:100%;padding:9px 11px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit}
+@media (pointer:coarse){.drawer input{font-size:16px}} /* ispod 16px iOS Safari zumira stranicu kad se polje dodirne */
+.filters{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
+.chip{background:var(--line);border-radius:99px;padding:3px 12px;font-size:.82rem;color:var(--muted)}
+.chip.on{background:var(--green);color:#fff;font-weight:600}
+.gitems{overflow-y:auto;flex:1;margin:0 -6px;padding:0 6px}
+.gi{display:block;width:100%;text-align:left;background:transparent;padding:8px 10px;border-radius:6px;margin-bottom:2px;border-left:4px solid var(--line)}
+.gi:hover{background:var(--bg)}.gi.on{background:var(--bg);outline:1px solid var(--green)}
+.gi.win{border-left-color:var(--green)}.gi.loss{border-left-color:var(--red)}
+.gi small{display:block;color:var(--muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gi .tick{float:right;color:var(--green);font-size:.75rem}
+
+.app{display:grid;grid-template-columns:minmax(0,680px) minmax(340px,440px);gap:22px;padding:18px;justify-content:center;align-items:start}
+@media (max-width:980px){.app{grid-template-columns:minmax(0,680px)}}
+.left{min-width:0}
+
+/* igrači */
+.pbar{display:flex;align-items:center;gap:10px;padding:6px 2px 6px 32px;min-height:44px}
+.av{width:32px;height:32px;border-radius:4px;background:#4a4743;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--muted)}
+.pn b{font-size:.98rem}.pn span{color:var(--muted);font-size:.85rem;margin-left:4px}
+.clock{margin-left:auto;background:#1f1e1c;border-radius:5px;padding:3px 10px;font:700 1.15rem Consolas,monospace;min-width:76px;text-align:right}
+.clock.low{color:var(--red)}
+.pbar.turn .clock{background:#fff;color:#222}
+
+/* tabla */
+.boardwrap{display:flex;gap:8px;align-items:stretch}
+.evalbar{width:24px;border-radius:3px;overflow:hidden;background:#403d39;position:relative;flex:none}
+.evalbar .fill{position:absolute;left:0;right:0;background:#fff;transition:height .25s}
+.evalbar .lab{position:absolute;left:0;right:0;text-align:center;font:700 10px Consolas,monospace;padding:2px 0}
+.boardbox{position:relative;flex:1;aspect-ratio:1;container-type:size}
+.board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%;border-radius:3px;overflow:hidden;user-select:none}
+.sq{position:relative}
+.sq.l{background:var(--sq-l)}.sq.d{background:var(--sq-d)}
+.sq.last::before{content:"";position:absolute;inset:0;background:rgba(255,255,51,.5)}
+.sq.sel::before{content:"";position:absolute;inset:0;background:rgba(92,139,176,.65)}
+/* Safari 15 ne zna za cqw: gde god stoji cqw, ispred je rezervna vrednost (min/max sa vw i px) */
+.sq .co{position:absolute;font:700 min(1.9vw,14px) "Segoe UI",sans-serif;font:700 2.1cqw "Segoe UI",sans-serif;z-index:2}
+.sq.l .co{color:var(--sq-d)}.sq.d .co{color:var(--sq-l)}
+.sq .co.r{left:2px;top:1px;left:.5cqw;top:.3cqw}.sq .co.f{right:2px;bottom:1px;right:.5cqw;bottom:.2cqw}
+.pc{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat;z-index:1}
+.mark{position:absolute;z-index:5;width:min(4.7vw,35px);height:min(4.7vw,35px);width:5.2cqw;height:5.2cqw;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font:800 min(2.3vw,18px) "Segoe UI Emoji","Segoe UI",sans-serif;font:800 2.6cqw "Segoe UI Emoji","Segoe UI",sans-serif;color:#fff;
+  top:max(-1.2vw,-9px);right:max(-1.2vw,-9px);top:-1.4cqw;right:-1.4cqw;box-shadow:0 1px 3px rgba(0,0,0,.5);border:1px solid rgba(0,0,0,.18);border:.25cqw solid rgba(0,0,0,.18)}
+svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+
+.controls{display:flex;gap:8px;align-items:center;margin-top:8px;padding-left:32px}
+.cb{background:var(--line);border-radius:6px;padding:8px 14px;font-size:1.05rem;min-width:46px}
+.cb:hover{background:#4a4743}.cb:disabled{opacity:.35;cursor:default}
+.cb.main{flex:1;background:var(--green);border-bottom:3px solid var(--green-d);font-weight:700}
+.cb.main:disabled{background:var(--line);border-color:#2a2825}
+.cb.txt{font-size:.88rem;font-weight:600}
+
+/* desni panel */
+.right{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--panel);border-radius:8px;padding:14px 16px}
+.card h3{margin:0 0 8px;font-size:.98rem}
+.hint{color:var(--muted);font-size:.85rem}
+.empty{color:var(--muted);text-align:center;padding:36px 10px}
+
+.coach{display:flex;gap:12px;align-items:flex-start}
+.coach .face{width:54px;height:54px;border-radius:6px;background:#4a4743;flex:none;display:flex;align-items:center;justify-content:center;font-size:2rem;color:var(--green)}
+.bubble{flex:1;min-width:0;background:var(--panel2);border-radius:8px;padding:11px 14px;position:relative}
+.bubble::before{content:"";position:absolute;left:-8px;top:18px;border:8px solid transparent;border-left:0;border-right-color:var(--panel2)}
+.bh{display:flex;align-items:center;gap:9px;font-size:1.05rem}
+.ico{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:50%;color:#fff;font:800 .85rem "Segoe UI Emoji","Segoe UI",sans-serif;flex:none;padding:0 4px}
+.ev{margin-left:auto;background:#fff;color:#222;font:700 .8rem Consolas,monospace;padding:2px 7px;border-radius:4px}
+.ev.neg{background:#403d39;color:#fff}
+.bs{margin-top:6px;color:#d6d5d2}
+.who{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--green);margin-bottom:3px}
+.who.opp{color:var(--muted)}
+.why{margin-top:8px;padding:8px 10px;border-radius:6px;background:#2d2b28;border-left:3px solid var(--green);font-size:.9rem}
+.why.warn{border-left-color:var(--red)}
+.cbtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{background:var(--line);border-radius:6px;padding:8px 14px;font-weight:600;font-size:.9rem}
+.btn:hover{background:#4a4743}
+.btn.g{background:var(--green);border-bottom:3px solid var(--green-d)}
+.btn.g:hover{background:#8bc34f}
+
+.step{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.step:first-of-type{border-top:0}
+.n{width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;font:700 .8rem/24px Consolas,monospace;text-align:center}
+.step .q{font-weight:700}.step ul{margin:2px 0 0;padding-left:18px}
+.ok{color:var(--muted)}.badtxt{color:#ff8a78;font-weight:600}.goodtxt{color:var(--green);font-weight:600}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:8px 0 0;font-size:.92rem}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-family:Consolas,monospace}
+.try{border-left:4px solid var(--blue)}
+.line{font-family:Consolas,monospace;font-size:.84rem;color:var(--muted)}
+.lv{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;background:var(--panel2);border-radius:6px;padding:7px 10px;margin-top:6px}
+.lv:hover{outline:1px solid var(--blue)}.lv .pct{font:700 .85rem Consolas,monospace;min-width:46px}
+
+.moves{max-height:220px;overflow-y:auto;font-family:Consolas,monospace;font-size:.92rem}
+.mrow{display:grid;grid-template-columns:34px 1fr 1fr;align-items:center}
+.mrow:nth-child(odd){background:#2b2a27}
+.mrow .num{color:var(--dim);padding-left:6px}
+.mc{background:transparent;text-align:left;padding:4px 6px;border-radius:4px;display:flex;align-items:center;gap:5px;min-height:28px}
+.mc:hover{background:#3d3a37}.mc.on{background:#4a4743;font-weight:700}
+.mi{width:16px;height:16px;border-radius:50%;font:800 .62rem "Segoe UI",sans-serif;display:inline-flex;align-items:center;justify-content:center;color:#fff}
+
+svg.graph{width:100%;height:92px;display:block;border-radius:4px;cursor:pointer}
+.acc{display:flex;gap:10px;margin-bottom:10px}
+.accbox{flex:1;text-align:center;border-radius:6px;padding:8px 4px}
+.accbox.me{background:#fff;color:#222}.accbox.op{background:#403d39}
+.accbox b{display:block;font-size:1.5rem}.accbox span{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;opacity:.75}
+table.cnt{width:100%;border-collapse:collapse;font-size:.88rem}
+table.cnt td{padding:3px 4px}table.cnt td.n2{text-align:center;font-family:Consolas,monospace;width:64px}
+table.cnt tr td:first-child{display:flex;align-items:center;gap:8px}
+
+/* finalna analiza */
+.modesw{display:flex;gap:4px;margin:10px 0 0 32px;background:var(--panel2);border-radius:8px;padding:4px}
+.modesw button{flex:1;padding:9px 10px;border-radius:6px;font-weight:700;background:transparent;color:var(--muted)}
+.modesw button:hover{color:var(--fg)}
+.modesw button.on{background:var(--green);color:#fff}
+body.xmode .modesw{display:none}
+.final{border-top:4px solid var(--green)}
+.fh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.fh .who{margin:0}
+b.good{color:var(--green)}
+.lrow{margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.mvchip{background:var(--panel2);border-radius:5px;padding:3px 8px;font:600 .84rem Consolas,monospace;border:1px solid transparent}
+.mvchip:hover{border-color:var(--muted)}
+.mvchip.gb{border-left:3px solid var(--green)}.mvchip.rb{border-left:3px solid var(--red)}
+.mvchip.on{background:#4a4743;border-color:#fff}
+.resetpos{background:transparent;color:var(--blue);font-size:.84rem;font-weight:600;padding:0;margin-top:8px}
+ul.gen{margin:0;padding-left:18px}ul.gen li{margin:6px 0}
+.plan{margin-top:10px;padding:9px 11px;border-radius:6px;background:#2d2b28;border-left:3px solid var(--blue);font-size:.9rem}
+.flist{display:flex;flex-direction:column;gap:2px;margin-top:8px;max-height:260px;overflow-y:auto}
+.fi{display:flex;align-items:center;gap:8px;background:transparent;text-align:left;padding:6px 8px;border-radius:5px}
+.fi:hover{background:#3d3a37}.fi.on{background:#4a4743}
+.fi .mono{font-family:Consolas,monospace;font-size:.88rem;white-space:nowrap}
+.fi .hint{margin-left:auto;text-align:right}
+.btn:disabled{opacity:.35;cursor:default}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="logo"><i>♞</i>Šah trener</div>
+  <button class="navbtn" id="bGames">☰ Partije</button>
+  <div class="toolwrap">
+    <button class="navbtn" id="bTools" aria-haspopup="true" aria-expanded="false">🧰 <span id="toolLab">Alati</span> ▾</button>
+    <div class="toolmenu" id="toolMenu" hidden>
+      <button id="bTrain"><b>🧩 Trening</b><small>Rešavaj pozicije iz svojih partija; pogrešne se vraćaju posle 1, 3 i 7 dana</small></button>
+      <button id="bOpen"><b>📖 Otvaranja</b><small>Kako da igraš protiv otvaranja koja srećeš, i partija protiv bota</small></button>
+      <button id="bHab"><b>📊 Navike</b><small>Fokus, vrste grešaka i navike</small></button>
+      <button id="bToolBack" hidden><b>↩ Nazad na partiju</b></button>
+    </div>
+  </div>
+  <span id="sub">Izaberi partiju. Prvo otvaranje traje oko pola minuta (Stockfish je analizira), posle toga je odmah tu.</span>
+  <div class="brlwrap"><button class="brl" id="bBrl"><span class="ico" style="background:#1baca6">!!</span><span id="brlN">…</span></button><div class="brlpop" id="brlPop" hidden></div></div>
+</header>
+<div class="backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer">
+  <h3>Tvoje partije</h3>
+  <button class="btn g" id="bRefresh" style="margin-bottom:8px">↻ Učitaj nove partije</button>
+  <div class="hint" id="refMsg" style="margin-bottom:8px"></div>
+  <button class="btn" id="bPublish" style="margin-bottom:8px" title="Povuče nove partije, analizira ih, napravi veb verziju i pošalje je na GitHub">⬆ Analiziraj i objavi na veb</button>
+  <div class="hint" id="pubMsg" style="margin-bottom:8px"></div>
+  <input id="search" placeholder="Traži protivnika ili otvaranje…">
+  <div class="filters" id="filters">
+    <button class="chip on" data-f="all">Sve</button><button class="chip" data-f="win">Pobede</button>
+    <button class="chip" data-f="loss">Porazi</button><button class="chip" data-f="cached">Analizirane</button>
+  </div>
+  <div class="gitems" id="gitems"></div>
+</aside>
+
+<main class="app">
+  <section class="left">
+    <div class="pbar" id="pTop"></div>
+    <div class="boardwrap">
+      <div class="evalbar" id="evalbar"><div class="fill" id="evfill"></div><div class="lab" id="evlab"></div></div>
+      <div class="boardbox"><div class="board" id="board"></div><svg class="arrows" id="arrows" viewBox="0 0 8 8"></svg></div>
+    </div>
+    <div class="pbar" id="pBot"></div>
+    <div class="controls">
+      <button class="cb" id="bFirst" title="Početak (Home)">⏮</button>
+      <button class="cb" id="bPrev" title="Nazad (←)">◀</button>
+      <button class="cb main" id="bNext" title="Napred (→)">▶</button>
+      <button class="cb" id="bLast" title="Kraj (End)">⏭</button>
+      <button class="cb txt" id="bErr" title="Sledeća tvoja greška (N)">Moja greška ⏩</button>
+      <button class="cb" id="bFlip" title="Okreni tablu (F)">⇅</button>
+    </div>
+    <div class="modesw" id="modesw">
+      <button id="bWhole" class="on" title="Svi potezi redom">Cela partija</button>
+      <button id="bFinal" title="Samo potezi gde si imao bolju opciju (taster A)">🎯 Finalna analiza</button>
+    </div>
+  </section>
+  <aside class="right" id="panel"><div class="card empty">Učitavam…</div></aside>
+</main>
+
+<!--STATIC-->
+<script src="trener.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const INFO = {
+  brilliant:{t:'briljantan potez',n:'Briljantan',ic:'!!',c:'#1baca6'},
+  great:{t:'sjajan potez',n:'Sjajan',ic:'!',c:'#5c8bb0'},
+  best:{t:'najbolji potez',n:'Najbolji',ic:'★',c:'#81b64c'},
+  excellent:{t:'odličan potez',n:'Odličan',ic:'👍',c:'#96bc4b'},
+  good:{t:'dobar potez',n:'Dobar',ic:'✓',c:'#95b776'},
+  inaccuracy:{t:'netačnost',n:'Netačnost',ic:'?!',c:'#f7c631'},
+  mistake:{t:'greška',n:'Greška',ic:'?',c:'#ffa459'},
+  blunder:{t:'gruba greška',n:'Gruba greška',ic:'??',c:'#fa412d'}};
+const ORDER=['brilliant','great','best','excellent','good','inaccuracy','mistake','blunder'];
+const ico=(cls,small)=>`<span class="${small?'mi':'ico'}" style="background:${INFO[cls].c}">${INFO[cls].ic}</span>`;
+const clsOf = m => m.special?m.special:m.uci===m.best_uci?'best':m.drop<2?'excellent':m.drop<5?'good':m.drop<10?'inaccuracy':m.drop<20?'mistake':'blunder';
+
+const S={games:[],filter:'all',q:'',gid:null,cur:null,p:0,flip:false,showBest:false,showArrows:false,sel:null,tryRes:null,live:null,arrows:[],busy:null,
+  mode:location.hash==='#finalna'?'final':'normal',fi:0,hide:false,lineView:null};
+async function api(path){if(window.STATIC_API){const j=await STATIC_API.get(path);if(j&&j.error)throw new Error(j.error);return j}let r;try{r=await fetch(path.replace(/^\//,''))}catch(e){throw new Error('pregledač ne radi u pozadini. Pokreni pokreni_pregled.bat (i ne zatvaraj taj crni prozor), pa osveži stranicu.')}const j=await r.json();if(j.error)throw new Error(j.error);return j}
+const fmtDate=t=>{const d=new Date(t*1000);return d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear()};
+const pct=x=>Math.round(x)+'%';
+const mySide=()=>S.cur.color==='white'?'w':'b';
+const isMine=m=>m.side===mySide();
+const N=()=>S.cur?S.cur.plies.length:0;
+const dIdx=()=>S.showBest?Math.max(0,S.p-1):S.p;           // koja se pozicija prikazuje na tabli
+const curFen=()=>S.free?S.free.fen:S.lineView?S.lineView.fen:S.cur?(dIdx()<N()?S.cur.plies[dIdx()].fen:S.cur.final_fen):'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
+const winW=cp=>50+50*(2/(1+Math.exp(-0.00368208*cp))-1);
+function cpW(p){const pl=S.cur.plies;if(p<pl.length){const m=pl[p];return m.side==='w'?m.cp_before:-m.cp_before}
+  const m=pl[pl.length-1];return m.side==='w'?m.cp_after:-m.cp_after}
+function evTxt(cp){if(Math.abs(cp)>=9000)return(cp>0?'+':'-')+'M'+Math.max(1,Math.round((10000-Math.abs(cp))/10));
+  const v=cp/100;return(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)}
+
+/* ---------- ladica sa partijama ---------- */
+function renderGames(){
+  const q=S.q.toLowerCase();
+  const list=S.games.filter(g=>{
+    if(S.filter==='win'&&g.result!=='win')return false;
+    if(S.filter==='loss'&&g.result!=='loss')return false;
+    if(S.filter==='cached'&&!g.cached)return false;
+    return !q||(g.opp||'').toLowerCase().includes(q)||(g.opening||'').toLowerCase().includes(q);
+  }).slice(0,300);
+  $('#gitems').innerHTML=list.map(g=>`<button class="gi ${g.result} ${g.id===S.gid?'on':''}" data-id="${g.id}">
+    ${g.cached?'<span class="tick">✓ analizirana</span>':''}<b>${g.color==='white'?'○':'●'} ${esc(g.opp)}</b> <span class="hint">${g.opp_rating}</span>
+    <small>${fmtDate(g.end_time)} · ${g.time_class} · ${esc(g.opening||'')}</small></button>`).join('')||'<div class="empty">Nema partija.</div>';
+}
+const setDrawer=o=>document.body.classList.toggle('open',o);
+
+async function openGame(id,ply,keep){
+  if(!keep)X.leave(true);
+  setDrawer(false);S.gid=id;S.cur=null;S.busy='Stockfish analizira partiju… (oko pola minuta, samo prvi put)';renderGames();renderAll();
+  try{
+    const d=await api('/api/game?id='+id);
+    if(S.gid!==id)return;
+    d.plies.forEach(m=>m.cls=clsOf(m));
+    S.cur=d;S.p=0;S.fi=0;if(!X.active()){S.flip=d.color==='black';resetView()}S.busy=null;
+    if(S.mode==='final'&&d.final.length)S.p=d.final[0].k;
+    if(ply)S.p=Math.min(ply,d.plies.length);
+    const g=S.games.find(x=>x.id===id);if(g)g.cached=true;X.brl();
+    const s=d.summary;$('#sub').textContent=`${fmtDate(s.end_time)} · ${d.color==='white'?'beli':'crni'} protiv ${s.opp} (${s.opp_rating}) · ${s.opening}`;
+  }catch(e){S.busy='Greška: '+e.message}
+  renderGames();renderAll();
+}
+function resetView(){S.sel=null;S.tryRes=null;S.live=null;S.arrows=[];S.showBest=false;S.showArrows=false;S.lineView=null}
+
+/* ---------- tabla ---------- */
+function parseFen(fen){const map={};fen.split(' ')[0].split('/').forEach((row,i)=>{let f=0;for(const ch of row){if(/\d/.test(ch))f+=+ch;else{map['abcdefgh'[f]+(8-i)]=ch;f++}}});return{map,turn:fen.split(' ')[1]}}
+const sqXY=sq=>{const f='abcdefgh'.indexOf(sq[0]),r=+sq[1]-1;return S.flip?[7-f+.5,r+.5]:[f+.5,7-r+.5]};
+
+function arrowsNow(){
+  if(S.free)return S.free.arrows||[];
+  if(S.arrows.length)return S.arrows;
+  if(S.lineView)return[{uci:S.lineView.uci,c:S.lineView.c}];
+  if(S.mode==='final'&&S.cur&&!S.hide){const m=S.cur.plies[S.p];
+    if(m&&FI().some(e=>e.k===S.p))return[{uci:m.uci,c:'#c2412d'},{uci:m.best_uci,c:'#81b64c'}]}
+  if(S.showBest&&S.showArrows&&S.p>=1){const m=S.cur.plies[S.p-1],a=[];
+    if(m.uci!==m.best_uci)a.push({uci:m.uci,c:'#c2412d'});if(m.best_uci)a.push({uci:m.best_uci,c:'#81b64c'});return a}
+  return[];
+}
+function renderBoard(){
+  const q=dIdx(),{map}=parseFen(curFen());
+  const lastPly=!S.free&&!S.lineView&&S.cur&&q>0?S.cur.plies[q-1]:null, lm=S.free?S.free.last:S.lineView?S.lineView.uci:lastPly&&lastPly.uci;
+  let h='';
+  for(let i=0;i<8;i++)for(let j=0;j<8;j++){
+    const r=S.flip?i:7-i,f=S.flip?7-j:j,sq='abcdefgh'[f]+(r+1),p=map[sq];
+    const light=(f+r)%2===1,isLast=lm&&(sq===lm.slice(0,2)||sq===lm.slice(2,4));
+    h+=`<div class="sq ${light?'l':'d'} ${isLast?'last':''} ${S.sel===sq?'sel':''}" data-sq="${sq}">`+
+      (j===0?`<span class="co r">${r+1}</span>`:'')+(i===7?`<span class="co f">${'abcdefgh'[f]}</span>`:'')+
+      (p?`<div class="pc p-${p===p.toUpperCase()?'w':'b'}${p.toUpperCase()}"></div>`:'')+
+      (lastPly&&sq===lm.slice(2,4)?`<div class="mark" style="background:${INFO[lastPly.cls].c}">${INFO[lastPly.cls].ic}</div>`:'')+`</div>`;
+  }
+  $('#board').innerHTML=h;
+  let a='';
+  for(const ar of arrowsNow()){
+    const[x1,y1]=sqXY(ar.uci.slice(0,2)),[x2,y2]=sqXY(ar.uci.slice(2,4));
+    const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,hl=.34,hw=.26,ex=x2-ux*hl,ey=y2-uy*hl;
+    a+=`<g opacity=".85"><line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" stroke="${ar.c}" stroke-width=".15" stroke-linecap="round"/>`+
+       `<polygon points="${x2},${y2} ${ex-uy*hw},${ey+ux*hw} ${ex+uy*hw},${ey-ux*hw}" fill="${ar.c}"/></g>`;
+  }
+  $('#arrows').innerHTML=a;
+  // eval traka (bela boja = prednost belog; okrenuta zajedno sa tablom)
+  const fill=$('#evfill'),lab=$('#evlab');
+  if(!S.cur||S.free){fill.style.height='50%';fill.style.bottom='0';fill.style.top='';lab.textContent='';return}
+  const cp=cpW(q),w=winW(cp);
+  fill.style.height=w+'%';
+  if(S.flip){fill.style.top='0';fill.style.bottom=''}else{fill.style.bottom='0';fill.style.top=''}
+  const whiteAtBottom=!S.flip,adv=cp>=0;
+  lab.textContent=evTxt(cp).replace('−','-');
+  lab.style.color=adv?'#222':'#fff';
+  lab.style.top='';lab.style.bottom='';
+  (adv===whiteAtBottom?lab.style.bottom='0':lab.style.top='0');
+}
+
+/* ---------- igrači i sat ---------- */
+function initialTime(){const tc=S.cur&&S.cur.summary.time_control;if(!tc||String(tc).includes('/'))return null;return parseInt(tc)}
+function clockAt(idx,side){const pl=S.cur.plies;for(let i=Math.min(idx,pl.length)-1;i>=0;i--)if(pl[i].side===side)return pl[i].clock;return initialTime()}
+const fmtClock=s=>s==null?'--:--':Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function renderBars(){
+  if(S.free){X.bars();return}
+  if(!S.cur){$('#pTop').innerHTML=$('#pBot').innerHTML='';return}
+  const s=S.cur.summary,meW=S.cur.color==='white',q=dIdx();
+  const who={w:meW?{n:'ciki_sigma',r:s.my_rating,me:1}:{n:s.opp,r:s.opp_rating},b:meW?{n:s.opp,r:s.opp_rating}:{n:'ciki_sigma',r:s.my_rating,me:1}};
+  const toMove=q<N()?S.cur.plies[q].side:null;
+  const bar=side=>{const w=who[side],c=clockAt(q,side);
+    return `<div class="pbar ${toMove===side?'turn':''}"><div class="av">${esc(w.n[0].toUpperCase())}</div><div class="pn"><b>${esc(w.n)}</b><span>(${w.r})${w.me?' · ti':''}</span></div><div class="clock ${c!=null&&c<30?'low':''}">${fmtClock(c)}</div></div>`};
+  $('#pTop').innerHTML=bar(S.flip?'w':'b');$('#pBot').innerHTML=bar(S.flip?'b':'w');
+}
+
+/* ---------- desni panel ---------- */
+const rest=l=>String(l||'').split(' ').slice(1).join(' ');
+const list=(items,none)=>items.length?'<ul>'+items.map(t=>`<li>${t}</li>`).join('')+'</ul>':`<div class="ok">${none}</div>`;
+
+function tips(m){
+  const t=[],mine=isMine(m),bad=m.cls==='mistake'||m.cls==='blunder';
+  if(!mine){if(bad)t.push('Protivnik je ovde pogrešio. Pogledaj zašto je zeleni potez bolji i da li si iskoristio grešku.');
+    if(m.cls==='brilliant')t.push('Protivnik je ovde žrtvovao materijal i to je bilo ispravno. Pogledaj varijantu: zašto žrtva radi?');
+    if(m.cls==='great')t.push('Protivnik je našao jedini dobar potez. Svi ostali su mu bili mnogo lošiji.');return t}
+  if(m.cls==='brilliant')t.push('<b>Briljantno!</b> Dao si materijal, a pozicija je i dalje dobra ili bolja. Ovakve žrtve se vide samo kad prvo pogledaš sve šahove i uzimanja.');
+  else if(m.cls==='great')t.push('<b>Sjajno!</b> Ovo je bio jedini dobar potez: svaki drugi bi ti mnogo pokvario poziciju. Zapamti šta si ovde video.');
+  else if(m.cls==='best'||m.cls==='excellent'||m.cls==='good')t.push('Dobar potez, poklapa se sa Stockfish-om. Zapamti kako si razmišljao.');
+  if(bad&&m.hangs_after.length)t.push(`<b>Posle tvog poteza visi:</b> ${m.hangs_after.map(h=>esc(h.text)).join('; ')}. <i>Pravilo:</i> pre klika proveri ko čuva polje na koje ideš i šta ta figura prestaje da čuva.`);
+  if(bad&&m.refutation&&m.refutation.capture)t.push(`Protivnik odgovara uzimanjem: <b>${esc(m.refutation.capture)}</b> (${esc(m.refutation.line)}). <i>Pravilo:</i> pre svakog poteza pitaj „šta protivnik može da uzme?“`);
+  else if(bad&&m.refutation&&m.refutation.check)t.push(`Protivnik odgovara šahom (${esc(m.refutation.line)}). Pre poteza proveri njegove šahove.`);
+  if(bad&&m.best_capture&&!m.played_capture)t.push('Stockfish ovde <b>uzima</b>, a ti nisi. <i>Pravilo:</i> prvo pogledaj sva uzimanja, svoja i njegova.');
+  if(bad&&m.best_check&&!m.played_capture)t.push('Stockfish ovde ima <b>šah</b> kao najjači potez. Proveri šahove pre tihih poteza.');
+  if(bad&&m.win_before>70)t.push(`Bio si u dobroj poziciji (${pct(m.win_before)}). <i>Pravilo:</i> kad dobijaš, prvo pogledaj šta je protivnik napao svojim poslednjim potezom.`);
+  if(m.cls==='inaccuracy')t.push('Mala neprecizost: igra se i dalje, ali je postojao precizniji potez.');
+  return t;
+}
+function coachCard(){
+  if(S.p===0)return `<div class="card"><div class="coach"><div class="face">♞</div><div class="bubble"><div class="bh">Početna pozicija</div>
+    <div class="bs">Pritisni <b>▶</b> ili strelicu desno da vidiš svaki potez i ocenu Stockfish-a. Na svom potezu prvo razmisli, pa tek onda idi dalje.</div></div></div></div>`;
+  const m=S.cur.plies[S.p-1],mine=isMine(m),cp=m.side==='w'?m.cp_after:-m.cp_after;
+  const myb=mine?m.win_before:100-m.win_before,mya=mine?m.win_after:100-m.win_after;
+  let h=`<div class="card"><div class="coach"><div class="face">♞</div><div class="bubble">
+    <div class="who ${mine?'':'opp'}">${mine?'Tvoj potez':'Potez protivnika'}</div>
+    <div class="bh">${ico(m.cls)}<span><b>${esc(m.san)}</b> je ${INFO[m.cls].t}</span><span class="ev ${cp<0?'neg':''}">${evTxt(cp)}</span></div>`;
+  if(m.uci!==m.best_uci)h+=`<div class="bs">Najbolji potez je <b>${esc(m.best_san||'-')}</b> <span class="line">${esc(rest(m.best_line))}</span></div>`;
+  const sp=S.cur.spent?S.cur.spent[S.p-1]:null;
+  h+=`<div class="bs hint">Tvoja šansa: ${pct(myb)} → ${pct(mya)}${m.clock!=null?' · sat '+fmtClock(m.clock):''}${sp!=null?' · potez za '+Math.round(sp)+' s':''}</div>`;
+  if(mine&&sp!=null&&sp<5&&(m.cls==='blunder'||m.cls==='mistake'))h+=`<div class="why warn">Ovaj potez si odigrao za ${Math.round(sp)} s. <i>Pravilo:</i> pre klika zastani tri sekunde i pogledaj šta protivnik može da uzme.</div>`;
+  h+=tips(m).map(x=>`<div class="why ${m.cls==='blunder'||m.cls==='mistake'?'warn':''}">${x}</div>`).join('');
+  h+=`</div></div><div class="cbtns">`;
+  if(S.showBest){
+    if(!S.showArrows)h+=`<button class="btn g" data-act="showarrows">Pokaži najbolji potez</button>`;
+    h+=`<button class="btn" data-act="back">← Nazad na potez</button>`;
+  }else if(m.uci!==m.best_uci){
+    h+=`<button class="btn g" data-act="retry">Probaj ponovo</button><button class="btn" data-act="showbest">Pokaži najbolji potez</button>`;
+  }
+  return h+`</div></div>`;
+}
+function thinkCard(){
+  const q=dIdx();if(!S.cur||q>=N()||!isMine(S.cur.plies[q]))return'';
+  const f=S.cur.facts[q];
+  return `<div class="card"><h3>Kako da razmišljaš (tvoj potez)</h3>${f.in_check?'<p class="badtxt">Kralj je u šahu: moraš da ga odbraniš.</p>':''}
+    <div class="step"><div class="n">1</div><div><div class="q">Šta je protivnik upravo odigrao i šta meni preti?</div>${list(f.threats_to_me.map(x=>`<span class="badtxt">${esc(x.text)}</span>`),'Nijedna moja figura ne visi.')}</div></div>
+    <div class="step"><div class="n">2</div><div><div class="q">Šta njemu visi?</div>${list(f.hanging_for_him.map(x=>`<span class="goodtxt">${esc(x.text)}</span>`),'Nijedna njegova figura ne visi.')}</div></div>
+    <div class="step"><div class="n">3</div><div><div class="q">Koje šahove i uzimanja imam?</div>
+      <div>${f.checks.length?'Šahovi: <b>'+f.checks.map(esc).join(', ')+'</b>':'<span class="ok">Nema šahova.</span>'}</div>
+      <div>${f.captures.length?'Uzimanja: <b>'+f.captures.map(esc).join(', ')+'</b>':'<span class="ok">Nema uzimanja.</span>'}</div></div></div>
+    <div class="step"><div class="n">4</div><div><div class="q">Izaberi 2–3 kandidata i proveri svaki odgovor</div>
+      <div class="hint">Klikni figuru pa polje na tabli da isprobaš potez, Stockfish odmah kaže koliko je dobar.</div></div></div></div>`;
+}
+function tryCard(){
+  const r=S.tryRes;if(!r)return'';
+  if(r==='loading')return'<div class="card try hint">Stockfish proverava tvoj potez…</div>';
+  if(!r.legal)return'<div class="card try">Taj potez nije dozvoljen.</div>';
+  return `<div class="card try"><h3>Tvoj pokušaj: ${ico(r.cls)} <span style="font-family:Consolas">${esc(r.san)}</span> je ${INFO[r.cls].t}${r.drop>=5?' (−'+Math.round(r.drop)+'%)':''}</h3>
+    <dl class="kv"><dt>Šansa posle</dt><dd>${pct(r.win_after)}</dd><dt>Najbolji potez</dt><dd><b>${esc(r.best_san||'-')}</b> (${pct(r.win_best)})</dd><dt>Odgovor protivnika</dt><dd>${esc(r.reply||'-')}</dd></dl>
+    ${r.hangs_after.length?`<div class="why warn"><b>Posle ovog poteza visi:</b> ${r.hangs_after.map(x=>esc(x.text)).join('; ')}.</div>`:''}
+    <div class="hint" style="margin-top:6px">Plava strelica je tvoj pokušaj, zelena je najbolji potez.</div></div>`;
+}
+function movesCard(){
+  const pl=S.cur.plies;let rows='',cur='';
+  const cell=(m,i)=>{const sh=['brilliant','great','best','inaccuracy','mistake','blunder'].includes(m.cls);
+    return `<button class="mc ${i===S.p-1?'on':''}" data-p="${i+1}">${sh?ico(m.cls,true):''}${esc(m.san)}</button>`};
+  let open=false;
+  pl.forEach((m,i)=>{
+    if(m.side==='w'){if(open)rows+='</div>';rows+=`<div class="mrow"><div class="num">${m.move_no}.</div>${cell(m,i)}`;open=true}
+    else{if(!open||i===0){rows+=`<div class="mrow"><div class="num">${m.move_no}.</div><div></div>`;open=true}rows+=cell(m,i)}
+  });
+  if(open)rows+='</div>';
+  return `<div class="card"><h3>Potezi</h3><div class="moves" id="moves">${rows}</div></div>`;
+}
+function graphCard(){
+  const n=N(),W=600,H=92,y=w=>H-w/100*H,pts=[];
+  for(let i=0;i<=n;i++)pts.push((i/n*W).toFixed(1)+','+y(winW(cpW(i))).toFixed(1));
+  let dots='';
+  S.cur.plies.forEach((m,i)=>{if((m.cls==='brilliant'||m.cls==='great')&&isMine(m)){
+      dots+=`<circle cx="${(i+1)/n*W}" cy="${y(winW(cpW(i+1)))}" r="5" fill="${INFO[m.cls].c}" stroke="#fff" stroke-width="1.2"/>`;return}
+    if(m.cls!=='mistake'&&m.cls!=='blunder')return;
+    const cx=(i+1)/n*W,cy=y(winW(cpW(i+1)));
+    dots+=`<circle cx="${cx}" cy="${cy}" r="${isMine(m)?5:4}" fill="${isMine(m)?INFO[m.cls].c:'none'}" stroke="${isMine(m)?'#fff':'#81b64c'}" stroke-width="${isMine(m)?1.2:2}"/>`});
+  const x=S.p/n*W;
+  return `<div class="card"><h3>Ocena kroz partiju</h3><svg class="graph" id="graph" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" data-act="graph">
+    <rect width="${W}" height="${H}" fill="#403d39"/><polygon points="0,${H} ${pts.join(' ')} ${W},${H}" fill="#fff"/>
+    <line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke="#888" stroke-dasharray="4 4" opacity=".6"/>${dots}
+    <line x1="${x}" x2="${x}" y1="0" y2="${H}" stroke="#5c8bb0" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+    <div class="hint" style="margin-top:6px">Belo je prednost belog. Pune tačke su tvoje greške (plave i tirkizne su tvoji sjajni i briljantni potezi), prazne zelene su greške protivnika.</div></div>`;
+}
+function summaryCard(){
+  const pl=S.cur.plies,acc=sd=>{const a=pl.filter(m=>m.side===sd).map(m=>Math.max(0,103.1668*Math.exp(-0.04354*m.drop)-3.1669));return a.length?(a.reduce((x,y)=>x+y,0)/a.length):0};
+  const me=mySide(),op=me==='w'?'b':'w',cnt=(sd,c)=>pl.filter(m=>m.side===sd&&m.cls===c).length;
+  return `<div class="card"><h3>Pregled partije</h3><div class="acc"><div class="accbox me"><b>${acc(me).toFixed(1)}</b><span>Ti · preciznost</span></div>
+    <div class="accbox op"><b>${acc(op).toFixed(1)}</b><span>Protivnik</span></div></div>
+    <table class="cnt">${ORDER.map(c=>`<tr><td>${ico(c,true)}<span style="color:${INFO[c].c}">${INFO[c].n}</span></td><td class="n2">${cnt(me,c)}</td><td class="n2">${cnt(op,c)}</td></tr>`).join('')}</table></div>`;
+}
+function liveCard(){
+  let h='<div class="card"><h3>Stockfish uživo</h3><div class="hint">Analizira poziciju na tabli par sekundi i daje tri najbolja poteza. Klik na potez crta strelicu.</div>';
+  h+=`<div style="margin-top:8px"><button class="btn" data-act="live">${S.live==='loading'?'Analiziram…':'Analiziraj poziciju (L)'}</button></div>`;
+  if(S.live&&S.live!=='loading')h+=S.live.lines.map(l=>`<button class="lv" data-act="lv" data-uci="${l.uci}"><span class="pct">${pct(l.win)}</span><b>${esc(l.san)}</b><span class="line">${esc(rest(l.line))}</span></button>`).join('')
+    +'<div class="hint" style="margin-top:6px">Procenat je šansa igrača koji je na potezu.</div>';
+  return h+'</div>';
+}
+/* ---------- finalna analiza ---------- */
+const FI=()=>S.cur&&S.cur.final?S.cur.final:[];
+const pl=(n,a,b,c)=>{const t=n%10,h=n%100;return n+' '+(t===1&&h!==11?a:t>=2&&t<=4&&(h<12||h>14)?b:c)};
+function lineRow(label,key,seq){
+  if(!seq||!seq.length)return'';
+  return `<div class="lrow"><div class="hint">${label}</div><div class="chips">`+seq.map((s,i)=>
+    `<button class="mvchip ${key==='best'?'gb':'rb'} ${S.lineView&&S.lineView.key===key&&S.lineView.i===i?'on':''}" data-act="fline" data-key="${key}" data-i="${i}">${esc(s.san)}</button>`).join('')+`</div></div>`;
+}
+function finalCard(){
+  const L=FI();
+  if(!L.length)return `<div class="card final"><div class="who">Finalna analiza</div><div class="bs">U ovoj partiji nemaš nijedan potez koji je izgubio 5% šanse ili više. Svaka čast!</div>
+    <div class="cbtns"><button class="btn" data-act="fexit">Pogledaj celu partiju</button></div></div>`;
+  const e=L[S.fi],m=S.cur.plies[e.k];
+  let h=`<div class="card final"><div class="fh"><span class="who">Finalna analiza · ${S.fi+1} / ${L.length}</span><span class="hint">${m.move_no}. potez · ${esc(e.context)}</span></div>`;
+  if(S.hide){
+    h+=`<div class="bh" style="margin-top:6px">Ti si na potezu (${S.cur.color==='white'?'beli':'crni'})</div>
+      <div class="why">U partiji si ovde pogrešio. Nađi bolji potez: klikni figuru pa polje na tabli, Stockfish odmah ocenjuje pokušaj.</div>`;
+  }else{
+    h+=`<div class="bh" style="margin-top:6px">${ico(m.cls)}<span>Odigrao si <b>${esc(m.san)}</b>, ${INFO[m.cls].t}</span></div>
+      <div class="bs">Bolje je bilo <b class="good">${esc(m.best_san)}</b>. Tvoja šansa: ${pct(m.win_before)} → ${pct(m.win_after)} (−${Math.round(m.drop)}%)</div>`;
+    h+=e.motifs.map((x,i)=>`<div class="why ${i===0&&(m.cls==='blunder'||m.cls==='mistake')?'warn':''}"><b>${esc(x.title)}.</b> ${esc(x.what)}</div>`).join('');
+    h+=lineRow('Bolja linija (klikni potez da ga vidiš na tabli)','best',e.best_seq)
+      +lineRow('Tvoj potez i najbolji odgovor protivnika','ref',e.ref_seq);
+    if(S.lineView)h+=`<button class="resetpos" data-act="fpos">↺ Nazad na poziciju iz partije</button>`;
+  }
+  h+=`<div class="cbtns"><button class="btn" data-act="fprev" ${S.fi===0?'disabled':''}>◀ Prethodni</button>
+    <button class="btn g" data-act="fnext" ${S.fi>=L.length-1?'disabled':''}>Sledeći ▶</button>
+    <button class="btn" data-act="fhide">${S.hide?'Pokaži rešenje':'Probaj sam'}</button>
+    <button class="btn" data-act="fexit">Otvori u partiji</button></div></div>`;
+  if(!S.hide)h+=`<div class="card"><h3>Kako se inače igra u ovakvim pozicijama</h3><ul class="gen">${e.general.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+    ${e.plan?`<div class="plan"><b>${esc(e.plan.title)}</b><br>${esc(e.plan.text)}<div class="cbtns"><button class="btn" data-x="op" data-id="${e.plan.id}">Otvori lekciju za ovo otvaranje</button></div></div>`:''}</div>`;
+  return h;
+}
+function overviewCard(){
+  const L=FI();if(!L.length)return'';
+  const cnt={};L.forEach(e=>e.motifs.forEach(x=>{cnt[x.title]=(cnt[x.title]||0)+1}));
+  const rep=Object.entries(cnt).filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1]);
+  const c=cls=>L.filter(e=>S.cur.plies[e.k].cls===cls).length;
+  return `<div class="card"><h3>Svi propusti u ovoj partiji</h3>
+    <div class="hint">${pl(L.length,'potez','poteza','poteza')} sa boljom opcijom: ${pl(c('blunder'),'gruba greška','grube greške','grubih grešaka')}, ${pl(c('mistake'),'greška','greške','grešaka')}, ${pl(c('inaccuracy'),'netačnost','netačnosti','netačnosti')}.</div>
+    ${rep.length?`<div class="why">Ponavlja se: ${rep.map(([t,n])=>`<b>${esc(t)}</b> (${n}×)`).join(', ')}</div>`:''}
+    <div class="flist">${L.map((e,i)=>{const m=S.cur.plies[e.k];
+      return `<button class="fi ${i===S.fi?'on':''}" data-act="fgo" data-i="${i}">${ico(m.cls,true)}<span class="mono">${m.move_no}. ${esc(m.san)} → ${esc(m.best_san)}</span><span class="hint">${esc(e.motifs[0]?e.motifs[0].title:'')}</span></button>`}).join('')}</div></div>`;
+}
+function goFinal(i){
+  const L=FI();if(!S.cur)return;
+  S.fi=L.length?Math.max(0,Math.min(L.length-1,i)):0;S.p=L.length?L[S.fi].k:0;resetView();renderAll();
+}
+function setMode(m){
+  if(m===S.mode)return;S.mode=m;
+  history.replaceState(null,'',m==='final'?'#finalna':location.pathname);
+  if(m==='final'){const L=FI(),j=L.findIndex(e=>e.k>=S.p-1);goFinal(j<0?0:j)}else renderAll();
+}
+function nav(d){
+  if(S.mode==='final'){const L=FI();goFinal(d==='first'?0:d==='last'?L.length-1:S.fi+(d==='next'?1:-1))}
+  else go(d==='first'?0:d==='last'?N():S.p+(d==='next'?1:-1));
+}
+
+function renderPanel(){
+  const P=$('#panel');
+  if(X.active()){P.innerHTML=X.panel();return}
+  if(S.busy){P.innerHTML=`<div class="card empty">${esc(S.busy)}</div>`;return}
+  if(!S.cur){P.innerHTML='<div class="card empty">Izaberi partiju dugmetom „Partije“.</div>';return}
+  if(S.mode==='final'){P.innerHTML=finalCard()+tryCard()+(S.hide?'':X.chatCard())+overviewCard()+liveCard();return}
+  const keep=$('#moves')?$('#moves').scrollTop:0;
+  P.innerHTML=coachCard()+thinkCard()+tryCard()+X.chatCard()+graphCard()+movesCard()+summaryCard()+liveCard();
+  const mv=$('#moves'),on=mv.querySelector('.on');
+  mv.scrollTop=keep;if(on){const t=on.offsetTop-mv.offsetTop;if(t<mv.scrollTop||t>mv.scrollTop+mv.clientHeight-40)mv.scrollTop=Math.max(0,t-80)}
+}
+
+/* ---------- akcije ---------- */
+function renderAll(){
+  renderBoard();renderBars();renderPanel();
+  const has=!!S.cur;
+  $('#bNext').disabled=!has||S.p>=N();$('#bPrev').disabled=!has||S.p<=0;$('#bFirst').disabled=!has||S.p<=0;$('#bLast').disabled=!has||S.p>=N();$('#bErr').disabled=!has;
+  const fm=S.mode==='final';
+  if(fm&&has){const L=FI();$('#bNext').disabled=$('#bLast').disabled=S.fi>=L.length-1;$('#bPrev').disabled=$('#bFirst').disabled=S.fi<=0}
+  $('#bErr').style.display=fm?'none':'';
+  $('#bFinal').classList.toggle('on',fm);$('#bWhole').classList.toggle('on',!fm);
+  $('#bFinal').textContent='🎯 Finalna analiza'+(has?' ('+FI().length+')':'');X.navRender();
+  document.body.classList.toggle('finalmode',fm);
+  document.body.classList.toggle('xmode',X.active());
+  $('#bTrain').classList.toggle('on',S.mode==='train');$('#bOpen').classList.toggle('on',S.mode==='open');$('#bHab').classList.toggle('on',S.mode==='hab');
+}
+function go(p){if(!S.cur)return;S.p=Math.max(0,Math.min(N(),p));resetView();renderAll()}
+function nextErr(){
+  if(!S.cur)return;const pl=S.cur.plies,bad=m=>isMine(m)&&(m.cls==='mistake'||m.cls==='blunder');
+  for(let i=S.p;i<pl.length;i++)if(bad(pl[i])){go(i+1);return}
+  for(let i=0;i<S.p&&i<pl.length;i++)if(bad(pl[i])){go(i+1);return}
+}
+async function liveEval(){
+  if(!S.cur||S.live==='loading')return;S.live='loading';renderPanel();
+  const fen=curFen(),p=S.p;
+  try{const r=await api('/api/eval?fen='+encodeURIComponent(fen)+'&ms=2000&multipv=3');if(S.p!==p)return;S.live=r;S.arrows=r.lines.slice(0,1).map(l=>({uci:l.uci,c:'#5c8bb0'}))}
+  catch(e){S.live=null;alert('Greška: '+e.message)}
+  renderBoard();renderPanel();
+}
+async function clickSquare(sq){
+  if(S.free){X.click(sq);return}
+  if(!S.cur||S.busy)return;
+  const{map,turn}=parseFen(curFen()),pc=map[sq],mineP=pc&&((pc===pc.toUpperCase())===(turn==='w'));
+  if(!S.sel){if(mineP){S.sel=sq;renderBoard()}return}
+  if(sq===S.sel){S.sel=null;renderBoard();return}
+  if(mineP){S.sel=sq;renderBoard();return}
+  const uci=S.sel+sq,p=S.p,fen=curFen();S.sel=null;S.tryRes='loading';S.live=null;S.arrows=[];renderBoard();renderPanel();
+  try{
+    const r=await api('/api/try?fen='+encodeURIComponent(fen)+'&uci='+uci);
+    if(S.p!==p)return;S.tryRes=r;
+    S.arrows=r.legal?[{uci:r.uci,c:'#5c8bb0'}].concat(r.best_uci&&r.best_uci!==r.uci?[{uci:r.best_uci,c:'#81b64c'}]:[]):[];
+  }catch(e){S.tryRes=null;alert('Greška: '+e.message)}
+  renderBoard();renderPanel();
+}
+
+/* ---------- događaji ---------- */
+$('#bRefresh').onclick=async()=>{
+  const btn=$('#bRefresh'),msg=$('#refMsg');btn.disabled=true;msg.textContent='Povlačim partije sa chess.com…';
+  try{
+    const r=await api('/api/refresh');
+    S.games=await api('/api/games');
+    if(S.cur){const g=S.games.find(x=>x.end_time===S.cur.summary.end_time&&x.opp===S.cur.summary.opp);S.gid=g?g.id:null}  // ID-jevi se pomere kad stignu nove partije
+    renderGames();
+    msg.textContent=r.new>0?`Dodato novih partija: ${r.new} (ukupno ${r.total}). Najnovije su na vrhu.`:`Nema novih partija (ukupno ${r.total}).`;
+  }catch(e){msg.textContent='Greška: '+e.message}
+  btn.disabled=false;
+};
+$('#bGames').onclick=()=>setDrawer(true);$('#backdrop').onclick=()=>setDrawer(false);
+$('#gitems').onclick=e=>{const b=e.target.closest('.gi');if(b)openGame(+b.dataset.id)};
+$('#search').oninput=e=>{S.q=e.target.value;renderGames()};
+$('#filters').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.filter=b.dataset.f;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));renderGames()};
+$('#board').onclick=e=>{const s=e.target.closest('.sq');if(s)clickSquare(s.dataset.sq)};
+$('#bFirst').onclick=()=>nav('first');$('#bPrev').onclick=()=>nav('prev');$('#bNext').onclick=()=>nav('next');$('#bLast').onclick=()=>nav('last');
+$('#bFinal').onclick=()=>setMode('final');$('#bWhole').onclick=()=>setMode('normal');
+$('#bErr').onclick=nextErr;$('#bFlip').onclick=()=>{S.flip=!S.flip;renderAll()};
+$('#panel').onclick=e=>{
+  if(X.handle(e))return;
+  const mc=e.target.closest('.mc');if(mc){go(+mc.dataset.p);return}
+  const a=e.target.closest('[data-act]');if(!a)return;
+  const act=a.dataset.act;
+  if(act==='graph'){const r=a.getBoundingClientRect();go(Math.round((e.clientX-r.left)/r.width*N()))}
+  else if(act==='retry'){S.showBest=true;S.showArrows=false;S.tryRes=null;S.live=null;S.arrows=[];S.sel=null;renderAll()}
+  else if(act==='showbest'){S.showBest=true;S.showArrows=true;S.tryRes=null;S.live=null;S.arrows=[];S.sel=null;renderAll()}
+  else if(act==='showarrows'){S.showArrows=true;S.arrows=[];renderAll()}
+  else if(act==='back'){resetView();renderAll()}
+  else if(act==='live')liveEval();
+  else if(act==='lv'){S.arrows=[{uci:a.dataset.uci,c:'#5c8bb0'}];renderBoard()}
+  else if(act==='fnext')nav('next');else if(act==='fprev')nav('prev');
+  else if(act==='fgo')goFinal(+a.dataset.i);
+  else if(act==='fhide'){S.hide=!S.hide;resetView();renderAll()}
+  else if(act==='fpos'){resetView();renderAll()}
+  else if(act==='fline'){const e=FI()[S.fi],key=a.dataset.key,i=+a.dataset.i,s=(key==='best'?e.best_seq:e.ref_seq)[i];
+    S.tryRes=null;S.arrows=[];S.sel=null;S.live=null;S.lineView={key,i,fen:s.fen,uci:s.uci,c:key==='best'?'#81b64c':'#c2412d'};renderBoard();renderPanel()}
+  else if(act==='fexit'){const p=S.p;S.mode='normal';history.replaceState(null,'',location.pathname);go(FI().length?p+1:0)}
+};
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+  if(X.active()){X.key(e);return}
+  if(e.key==='ArrowRight'){nav('next');e.preventDefault()}
+  else if(e.key==='ArrowLeft'){nav('prev');e.preventDefault()}
+  else if(e.key==='Home')nav('first');else if(e.key==='End')nav('last');
+  else if(e.key==='a'||e.key==='A')setMode(S.mode==='final'?'normal':'final');
+  else if(e.key==='n'||e.key==='N')nextErr();
+  else if(e.key==='f'||e.key==='F'){S.flip=!S.flip;renderAll()}
+  else if(e.key==='l'||e.key==='L')liveEval();
+});
+
+(async()=>{
+  try{S.games=await api('/api/games');renderGames();renderAll();X.init();const g0=window.STATIC_API?S.games.find(g=>g.cached):S.games[0];if(g0)openGame(g0.id,0,true)} // veb verzija: prva partija koja ima pripremljenu analizu
+  catch(e){$('#panel').innerHTML='<div class="card empty">Server nije pokrenut: '+esc(e.message)+'</div>'}
+})();
+</script>
+</body>
+</html>

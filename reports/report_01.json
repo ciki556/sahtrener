@@ -1,0 +1,71 @@
+{
+ "number": 1,
+ "date": "25. novembar 2026.",
+ "batch": 0,
+ "headline": "Ne gubiš zato što ne znaš šah, nego zato što ispuštaš dobijene partije: u 60 partija bio si na 80% ili više i nisi pobedio.",
+ "intro": "Ovo je veliki pregled: svih 234 tvoje partije od januara 2021. do danas (120 blic, 103 rapid). Dobio si 99, remizirao 16, izgubio 119. Prosečna preciznost je 83,8%, ali po partiji napraviš oko 2,4 blundera. Najveći problem nije otvaranje ni vreme, nego to što skoro svaki drugi poraz dolazi iz pozicije koju si već dobio. Ispod je šest pravila sa primerima iz tvojih partija i pet zadataka iz pozicija u kojima si propustio pobedu.",
+ "lessons": [
+  {
+   "title": "Kad dobijaš, završi partiju",
+   "finding": "U 60 od 135 partija koje nisi dobio, u nekom trenutku si imao bar 80% šanse za pobedu. To je skoro svaki drugi poraz ili remi. Od tvojih 949 grešaka, 350 (37%) napravio si dok je pozicija bila dobijena. I raste: 36 od tih 60 partija je iz poslednjih 117. U partiji 193 bio si na 93%, uzeo si pešaka na a7 i dobio mat na prvom redu (Re1#).",
+   "when": "Već si dobio materijal ili protivnikov kralj je izložen.",
+   "do": "Usporiti, ne ubrzati. Pre svakog poteza prvo pogledaj šta protivnik preti: šahovi, uzimanja, mat na prvom redu. Ne jedi pešake dok tvoj kralj nema slobodno polje. Kad si u prednosti, menjaj figure.",
+   "example": {"game": 193, "move": 22},
+   "caption": "Partija 193, 22. potez. Rxa7 (crveno) jede pešaka, ali crni odmah igra Re1#. Be3 (zeleno) zatvara e-liniju i pozicija ostaje dobijena."
+  },
+  {
+   "title": "Dobijenu završnicu ne pretvaraj u pat ili remi",
+   "finding": "Tri partije završio si patom iz potpuno dobijene pozicije (partije 4, 24 i 222). Još pet je bilo remi zbog nedovoljnog materijala (127, 149, 198, 232, 234), u četiri od njih bio si na 94% ili više. U partiji 24 imao si damu i topa protiv golog kralja i odigrao Rd3: pat. Grešaka u završnici bilo je 19 u prvih 117 partija, a 58 u poslednjih 117.",
+   "when": "Protivnik ima samo kralja ili kralja i nekoliko pešaka, a ti imaš damu, topa ili pešaka koji ide u damu.",
+   "do": "Pre svakog poteza proveri: da li protivnički kralj ima bar jedno slobodno polje? Ako nema, a nije šah, to je pat. Prvo zatvori kralja, pa daj mat. Ne menjaj svoje poslednje pešake: bez pešaka, sa samo lovcem ili skakačem, ne možeš da daš mat.",
+   "example": {"game": 222, "move": 54},
+   "caption": "Partija 222, 54. potez. Kc6 (crveno) je pat: crni kralj nema nijedno polje. Kd6 (zeleno) ostavlja crnom polje i pešak ide u damu."
+  },
+  {
+   "title": "Sa crnima ne igraj f6",
+   "finding": "f6 je bio greška 21 put, uvek sa crnima, a 15 od tih 21 partija nisi dobio. Često dolazi kad beli skakač ili lovac stoji na g5 ili e5, umesto da tu figuru uzmeš ili odbraniš f7. U partiji 57 beli skakač na g5 je bio besplatan (Qxg5), a posle f6 došlo je Nf7 sa napadom na damu i topa.",
+   "when": "Beli skakač ili lovac stoji na g5 ili e5, a tvoj f-pešak je još na f7.",
+   "do": "Prvo pogledaj da li figuru možeš da uzmeš. Ako ne, brani f7 razvojem (Nf6, Qe7, O-O), a ne pešakom. f6 otvara dijagonalu e8–h5 tvom kralju (Qh5+) i oduzima skakaču najbolje polje.",
+   "example": {"game": 57, "move": 4},
+   "caption": "Partija 57, 4. potez. Igrao si f6 (crveno), a beli je odgovorio Nf7 i uzeo topa. Qxg5 (zeleno) uzima besplatnog skakača."
+  },
+  {
+   "title": "Prvih 10 poteza: razvoj, ne pešaci",
+   "finding": "338 od 949 grešaka (36%) napravio si u prvih 10 poteza, a posle 161 od njih protivnik je mogao nešto da uzme. Sa belima je b3 bio greška 20 puta. U partiji 130 posle b3 došlo je Nxe4, Nxe4 Bxa1: crni lovac sa g7 pojeo je topa na a1 čim je skakač napustio c3.",
+   "when": "Prvih 10 poteza, posebno kad protivnički lovac stoji na dugoj dijagonali (g7 ili b7).",
+   "do": "Razvij skakače i lovce, rokiraj, zauzmi centar sa d4 ili d3. Pre svakog poteza pešakom pitaj: šta ovaj pešak ili figura prestaje da čuva? Bočne poteze pešacima (b3, f6, h6) ostavi za kasnije.",
+   "example": {"game": 130, "move": 6},
+   "caption": "Partija 130, 6. potez. Posle b3 (crveno) crni igra Nxe4 Nxe4 Bxa1. h3 (zeleno) ne ostavlja ništa."
+  },
+  {
+   "title": "Pre svakog poteza: šta visi, kod mene i kod njega?",
+   "finding": "Posle 436 od 949 grešaka (46%) protivnik je mogao nešto da uzme. Važi i obrnuto: 153 puta je najbolji potez bio da ti nešto uzmeš, a nisi. U partiji 16 si mogao Qxc3+ i dobiti skakača, a odigrao si Qe7 i pozicija je pala sa 48% na 5%.",
+   "when": "Pre svakog poteza, posebno kad igraš brzo.",
+   "do": "Tri pitanja pre klika: 1) Šta je protivnik napao svojim poslednjim potezom? 2) Da li nešto njegovo visi? 3) Da li polje na koje idem može da se uzme?",
+   "example": {"game": 16, "move": 19},
+   "caption": "Partija 16, 19. potez. Qxc3+ (zeleno) uzima skakača sa šahom (posle Qxc3 Bxc3 ostaješ figuru više). Odigrao si Qe7 (crveno)."
+  },
+  {
+   "title": "U blicu sačuvaj minut za kraj",
+   "finding": "Svih 7 partija koje si izgubio na vreme su blic, a u 6 od njih bio si dobijen (partije 73, 76, 131, 170, 199 i 210). Do 20. poteza vreme ti je u redu, obično oko 3:20 od 5:00. Problem je kraj: u partiji 199 imao si mat u jednom (Rc6#) sa 13 sekundi na satu, a u partiji 210 mat u tri sa 72 sekunde.",
+   "when": "Blic, dobijena pozicija, a na satu ti je ostalo manje od jednog minuta.",
+   "do": "Igraj jednostavno i brzo: menjaj figure, guraj pešaka u damu, daj šah samo ako vodi u mat. Kad imaš veliku prednost, ne traži najlepši potez, traži siguran.",
+   "chart": 210,
+   "caption": "Partija 210 (blic 5 minuta): vreme na satu po potezu. Crvene tačke su blunderi. Na 28. potezu imao si mat u tri, a izgubio si na vreme."
+  }
+ ],
+ "puzzles": [
+  {"game": 64, "move": 18, "prompt": "Beli je na potezu. Mat u jednom.", "answer": "Qxg7#. Lovac na b2 čuva g7. Odigrao si Rxe4. Partiju si ipak dobio, ali mat je bio na tabli."},
+  {"game": 175, "move": 13, "prompt": "Crni je na potezu. Mat u jednom.", "answer": "Rd1#. Lovac na g4 čuva d1, a beli kralj nema kuda. Odigrao si g5, pa sledeći potez Qd7, i oba puta propustio isti mat."},
+  {"game": 199, "move": 39, "prompt": "Beli je na potezu. Mat u jednom.", "answer": "Rc6#. Odigrao si Rce7 sa 13 sekundi na satu i na kraju izgubio na vreme."},
+  {"game": 92, "move": 47, "prompt": "Beli je na potezu. Mat u dva.", "answer": "Rxf7+! Kralj ne sme da uzme topa jer ga čuva dama sa d5. Posle Ke8 sledi Qd7#. Odigrao si Qe5+."},
+  {"game": 24, "move": 58, "prompt": "Beli je na potezu. Imaš damu i topa protiv golog kralja. Odigrao si Rd3 i bio je pat. Nađi potez koji vodi u mat.", "answer": "Qd2. Crni kralj sada ima potez, a posle Kb1 sledi Rc1#. Uvek proveri da li protivnički kralj ima bar jedan potez."}
+ ],
+ "next": [
+  "Koliko partija ispustiš iz pozicije od 80% ili više (sada skoro svaki drugi poraz)",
+  "Koliko puta završiš patom ili remijem iz dobijene završnice",
+  "Koliko puta igraš f6 sa crnima i b3 sa belima",
+  "Koliko grešaka napraviš u prvih 10 poteza (sada 36%)",
+  "Koliko blic partija izgubiš na vreme iz dobijene pozicije"
+ ]
+}

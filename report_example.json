@@ -1,0 +1,104 @@
+{
+ "number": 1,
+ "date": "22. novembar 2026.",
+ "batch": 0,
+ "headline": "Najviše poena gubiš na dva mesta: kad dama rano krene u lov i kad se opustiš u dobijenoj poziciji.",
+ "intro": "Od 10 partija dobio si 6. Četiri poraza nisu bila slučajna. Tri puta je problem počeo na istom mestu na tvom damskom krilu, a u još tri partije si imao dobijenu poziciju pa je ispustio. Ispod je šest pravila sa primerima iz tvojih partija i četiri zadatka iz pozicija u kojima si pogrešio.",
+ "lessons": [
+  {
+   "title": "Sa belima čuvaj b2, c2 i a1",
+   "finding": "Igraš d4 i rano Bf4 (London). Lovac tada napusti c1 i b2 pešaka niko ne čuva. U partiji 9 crna dama je pojela b2, a kasnije i topa na a1. U partiji 10 došlo je Qb4+, a onda skakač na c2 sa viljuškom kralja i topa. I u partiji 7 je na kraju pao b2.",
+   "when": "Igrao si Bf4, a protivnička dama ili skakač dolazi na b6, b4 ili a5.",
+   "do": "Pre bilo čega drugog zaštiti b2 i c2: Qc1, Qb3, c3 ili Na3. Pre nego što skloniš damu sa d1, pitaj se ko onda čuva c2.",
+   "example": {
+    "game": 10,
+    "move": 9
+   },
+   "caption": "Partija 10, 9. potez. Igrao si Nc3 (crveno), a crni je odgovorio Nc2+ i uzeo topa na a1. Na3 (zeleno) čuva c2."
+  },
+  {
+   "title": "Dama ne ide u lov sama",
+   "finding": "10 od 37 velikih grešaka su potezi damom. U partiji 9 odigrao si Qxd5, Qe4+, Qg6+ i Qd3+, četiri poteza damom zaredom, a top a1, skakač b1 i lovac f1 su stajali kod kuće. Na kraju je pao top na a1. U partiji 7 dama je jela pešake na b7 i a7 dok je crni jeo tvoje figure.",
+   "when": "Prvih 10 poteza, a imaš bar dve nerazvijene figure.",
+   "do": "Razvij figuru umesto poteza damom. Šah ima smisla samo ako posle njega nešto dobijaš. Uzmi pešaka damom samo ako posle toga ništa tvoje ne visi.",
+   "example": {
+    "game": 9,
+    "move": 9
+   },
+   "caption": "Partija 9, 9. potez. Qe4+ (crveno) je bio prvi u nizu šahova. Bc4 (zeleno) razvija lovca, a pozicija je jednaka. Posle Qe4+ crni je imao veliku prednost."
+  },
+  {
+   "title": "Kad dobijaš, igraj sporije, ne brže",
+   "finding": "15 od 37 velikih grešaka napravio si dok je pozicija bila dobijena (više od 70% šanse za pobedu). U partiji 3 imao si mat posle Rxf7, a odigrao si Ra7. U partiji 10 si imao matnu mrežu, ali si davao šahove umesto tihog poteza i na kraju ostavio topa na c7. U partiji 7 si bio na 92% i izgubio.",
+   "when": "Već si dobio materijal ili protivnikov kralj je izložen.",
+   "do": "Prvo proveri sve šahove, uzimanja i pretnje, i to za oba igrača. Tek onda razmisli o tihom potezu koji zatvara mrežu (približi kralja ili figuru). Nema žurbe, prednost ne beži.",
+   "example": {
+    "game": 3,
+    "move": 29
+   },
+   "caption": "Partija 3, 29. potez. Rxf7 (zeleno) vodi u mat: Rxf7 Rd7 Rxd7 ... Rxh7#. Odigrao si Ra7 (crveno) i prednost je nestala."
+  },
+  {
+   "title": "Provera za tri sekunde pre svakog klika",
+   "finding": "Posle 16 od 37 velikih grešaka protivnik je mogao nešto da uzme. U partiji 7 Rd8 ostavlja topa (Qxd8). U partiji 10 Rc7 ostavlja topa (Bxc7). Važi i obrnuto: u partiji 1 crni top na e2 je bio slobodan, a ti si odigrao Bb4.",
+   "when": "Pre svakog poteza, posebno ako je brz.",
+   "do": "Postavi tri pitanja: 1) Da li je polje na koje idem napadnuto? 2) Šta ova figura prestaje da čuva kad se pomeri? 3) Šta je protivnik napao svojim poslednjim potezom i da li nešto njegovo visi?",
+   "example": {
+    "game": 7,
+    "move": 31
+   },
+   "caption": "Partija 7, 31. potez. Rd8 (crveno) ide na polje koje čuva crna dama. Rd5 (zeleno) napada pešaka c5 i ostavlja ti prednost."
+  },
+  {
+   "title": "Na 20. potezu treba ti bar 5 minuta",
+   "finding": "Partiju 7 izgubio si na vreme iz dobijene pozicije. Od 13. do 24. poteza potrošio si skoro 4 minuta, pa si poslednjih 12 poteza igrao sa manje od 40 sekundi. Od 6 blundera u toj partiji, 4 su pala baš tada. U ostalim partijama vreme ti je bilo u redu.",
+   "when": "Partija od 10 minuta, a na 20. potezu imaš manje od 4–5 minuta.",
+   "do": "Igraj jednostavno: menjaj figure kad si u prednosti, ne traži najlepši potez. Dugo razmišljanje ostavi za kritične trenutke (razmene, napad na kralja), a ne za obične razvojne poteze.",
+   "chart": 7,
+   "caption": "Partija 7: vreme na satu po potezu. Crvene tačke su blunderi."
+  },
+  {
+   "title": "Sa crnima u Pircu: kad beli gurne e5, uzmi",
+   "finding": "Pirc ti je glavna odbrana crnima: oko 100 od poslednjih 300 rapid partija. Najgore ti ide klasična varijanta, 6 pobeda i 13 poraza u 23 partije. U partiji 8 beli je igrao e5, a ti si pomerio skakača na d5 umesto da uzmeš dxe5. Posle Nxd5 beli je imao veliku prednost.",
+   "when": "Imaš pešaka na d6 i skakača na f6, a beli gura e5.",
+   "do": "Prvo dxe5, pa tek onda pomeri skakača. Tako otvaraš d-liniju za damu i ne gubiš tempo.",
+   "example": {
+    "game": 8,
+    "move": 7
+   },
+   "caption": "Partija 8, 7. potez. dxe5 (zeleno) umesto Nd5 (crveno)."
+  }
+ ],
+ "puzzles": [
+  {
+   "game": 1,
+   "move": 18,
+   "prompt": "Beli je na potezu. Nešto je besplatno.",
+   "answer": "Bxe2. Crni top na e2 nije zaštićen. Odigrao si Bb4 i propustio ceo top."
+  },
+  {
+   "game": 4,
+   "move": 24,
+   "prompt": "Crni je na potezu. Tvoja dama je napadnuta. Gde ćeš je skloniti?",
+   "answer": "Qxc5. Dama bira polje na kome usput uzima pešaka. Odigrao si Qb7 i posle b4 je beli imao veliku prednost."
+  },
+  {
+   "game": 10,
+   "move": 25,
+   "prompt": "Beli je na potezu. Crni kralj je na a5 u matnoj mreži. Nemoj davati šah, nego nađi tihi potez.",
+   "answer": "Kc3! Kralj dolazi u napad i preti b4. Umesto toga davao si šahove (Rc5+, Rc6+), a onda ostavio topa sa Rc7."
+  },
+  {
+   "game": 8,
+   "move": 21,
+   "prompt": "Crni je na potezu i ima veliku prednost. Tvoj skakač na c2 je napadnut. Kako da ga zaštitiš?",
+   "answer": "d3. Pešak čuva skakača i crni ostaje u velikoj prednosti. Posle Re8 beli je uzeo Rxc2."
+  }
+ ],
+ "next": [
+  "Koliko puta dama krene pre 10. poteza",
+  "Koliko velikih grešaka napraviš dok dobijaš",
+  "Koliko ti vremena ostaje na 20. potezu",
+  "Da li je b2/c2 i dalje problem sa belima"
+ ]
+}

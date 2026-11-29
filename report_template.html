@@ -1,0 +1,119 @@
+<title>Šahovski trener · ciki_sigma</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column (max 980px); each rule pairs text with a board diagram, stacking on phones. */
+:root {
+  --bg: #f3f5f2; --surface: #ffffff; --fg: #17201a; --muted: #5d6960; --line: #d9e0da;
+  --accent: #2c6a4c; --accent-soft: #e2efe7; --red: #b63f2b; --red-soft: #f7e3df; --amber: #a9701a;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #101512; --surface: #171e19; --fg: #e5ebe6; --muted: #99a59c; --line: #29332c;
+  --accent: #74c49a; --accent-soft: #1d3127; --red: #e57a64; --red-soft: #3a211c; --amber: #e3a54d; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #101512; --surface: #171e19; --fg: #e5ebe6; --muted: #99a59c; --line: #29332c;
+  --accent: #74c49a; --accent-soft: #1d3127; --red: #e57a64; --red-soft: #3a211c; --amber: #e3a54d; color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font: 15px/1.6 var(--body); }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 40px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-bottom: 2px solid var(--fg); padding-bottom: 10px; }
+.top h1 { font: 700 1.05rem var(--display); letter-spacing: .02em; margin: 0; }
+.top span { color: var(--muted); font-size: .85rem; }
+h2, h3 { font-family: var(--display); text-wrap: balance; }
+.rhead { padding-block: 28px 8px; }
+.rhead h2 { font-size: clamp(1.5rem, 3.6vw, 2.15rem); line-height: 1.2; margin: 6px 0 14px; max-width: 30ch; font-weight: 600; }
+.lead { max-width: 65ch; color: var(--fg); margin: 0; }
+.eyebrow { font: 600 .72rem var(--body); text-transform: uppercase; letter-spacing: .09em; color: var(--accent); margin: 0; }
+.muted { color: var(--muted); }
+.sec { font-size: 1.2rem; margin: 48px 0 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
+.tile .k { font-size: .78rem; color: var(--muted); }
+.tile .v { font: 600 1.7rem var(--display); font-variant-numeric: tabular-nums; }
+.tile .s { font-size: .78rem; color: var(--muted); }
+
+.legend { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--muted); margin: 0 0 8px; }
+.sw { width: 18px; height: 5px; border-radius: 3px; display: inline-block; }
+.sw.green { background: #2f8f4e; } .sw.red { background: #c2412d; margin-left: 10px; }
+
+.lessons { display: flex; flex-direction: column; gap: 14px; }
+.lesson { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; padding: 22px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.lesson:last-child { border-bottom: 0; }
+.lesson h3 { font-size: 1.25rem; margin: 4px 0 8px; }
+.lesson p { margin: 0 0 14px; max-width: 62ch; }
+.rule { margin: 0; display: grid; gap: 8px; }
+.rule div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 10px 12px; border-radius: 6px; background: var(--accent-soft); }
+.rule div:first-child { background: var(--surface); border: 1px solid var(--line); }
+.rule dt { font: 600 .74rem var(--body); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); padding-top: 2px; }
+.rule div:last-child dt { color: var(--accent); }
+.rule dd { margin: 0; }
+.lfig { margin: 0; }
+.lfig svg { width: 100%; max-width: 320px; height: auto; display: block; border-radius: 4px; }
+.lfig.wide svg { max-width: 100%; }
+figcaption { font-size: .84rem; color: var(--muted); margin-top: 8px; }
+.lesson:has(.lfig.wide) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .ax { fill: var(--muted); font: 11px var(--mono); }
+.chart .ln { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linejoin: round; }
+.chart .area { fill: var(--accent-soft); }
+.chart .bl { fill: var(--red); stroke: var(--surface); stroke-width: 1.5; }
+
+.puzzles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 14px; }
+.puzzle { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; min-width: 0; }
+.pboard svg { width: 100%; max-width: 300px; height: auto; display: block; margin: 0 auto; }
+.ptitle { margin: 12px 0 2px; }
+.puzzle p { margin: 4px 0 10px; }
+details summary { cursor: pointer; color: var(--accent); font-weight: 600; padding: 6px 0; }
+details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details[open] .pboard { margin: 8px auto; }
+
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-weight: 600; font-size: .76rem; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+td.num { font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: .82rem; }
+td.op { white-space: normal; min-width: 200px; }
+.pc { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--fg); margin-right: 6px; vertical-align: -1px; }
+.pc.black { background: var(--fg); } .pc.white { background: var(--surface); }
+.res { font-weight: 600; padding: 2px 8px; border-radius: 99px; font-size: .78rem; }
+.res.win { background: var(--accent-soft); color: var(--accent); }
+.res.loss { background: var(--red-soft); color: var(--red); }
+.res.draw { background: var(--line); color: var(--fg); }
+.bdot { color: var(--red); font-weight: 600; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.note { font-size: .82rem; color: var(--muted); }
+.next { padding-left: 20px; margin: 0; } .next li { margin: 4px 0; }
+
+.focus { margin-top: 24px; padding: 18px 20px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--amber); }
+.focus h3 { font-size: 1.3rem; margin: 4px 0 8px; }
+.focus p { margin: 0 0 8px; max-width: 70ch; }
+.frule { background: var(--accent-soft); border-radius: 6px; padding: 8px 12px; margin: 8px 0 0 !important; }
+.habits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.hab { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 8px; padding: 14px 16px; min-width: 0; }
+.hab.bad { border-left-color: var(--red); }
+.hab .hv { float: right; font: 600 1.3rem var(--display); font-variant-numeric: tabular-nums; margin-left: 10px; }
+.hab.bad .hv { color: var(--red); } .hab.ok .hv { color: var(--accent); }
+.hab p { margin: 6px 0 0; font-size: .92rem; }
+
+@media (max-width: 760px) {
+  .habits { grid-template-columns: minmax(0, 1fr); }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lesson, .lesson:has(.lfig.wide) { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .lfig svg { margin: 0 auto; }
+  .puzzles { grid-template-columns: minmax(0, 1fr); }
+  .rule div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+</style>
+<div class="wrap">
+  <div class="top"><h1>Šahovski trener · ciki_sigma</h1><span>Stockfish 19 · novi izveštaj na svakih 10 partija</span></div>
+  {{BODY}}
+</div>
